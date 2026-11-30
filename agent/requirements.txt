@@ -5,7 +5,7 @@ sqlalchemy==2.1.9
 pydantic==2.14.4
 pydantic-settings==2.16.3
 psycopg[binary]==3.3.9
-icalendar==7.3.0
+icalendar==7.3.2
 python-dateutil==4.0.0
 tzdata==2026.6
-httpx==0.28.1               # CalDAV is HTTP: PROPFIND/REPORT/PUT over httpx
+httpx==0.29.0               # CalDAV is HTTP: PROPFIND/REPORT/PUT over httpx
