@@ -6,21 +6,24 @@
 # live in meercal.toml, mounted read-only into this container and nowhere else.
 FROM python:3.15-slim
 
-ARG MEERCAL_VERSION=0.0.0
-
-LABEL org.opencontainers.image.title="meercal-agent" \
-      org.opencontainers.image.description="Calendar sync for meercal: CalDAV, iCloud, Google, .ics" \
-      org.opencontainers.image.source="https://github.com/ribalba/meercal" \
-      org.opencontainers.image.licenses="AGPL-3.0-or-later" \
-      org.opencontainers.image.version="${MEERCAL_VERSION}"
-
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
 COPY agent/requirements.txt /app/agent/requirements.txt
-RUN pip install --no-cache-dir -r /app/agent/requirements.txt
+# The cache mount keeps downloaded packages between builds and out of the image.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r /app/agent/requirements.txt
+
+# Below the dependency steps, because a new version number invalidates every
+# RUN that follows its ARG.
+ARG MEERCAL_VERSION=0.0.0
+LABEL org.opencontainers.image.title="meercal-agent" \
+      org.opencontainers.image.description="Calendar sync for meercal: CalDAV, iCloud, Google, .ics" \
+      org.opencontainers.image.source="https://github.com/ribalba/meercal" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later" \
+      org.opencontainers.image.version="${MEERCAL_VERSION}"
 
 COPY core /app/core
 COPY agent /app/agent

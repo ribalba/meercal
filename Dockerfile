@@ -2,14 +2,6 @@
 # the credentials, and this image has no code path that needs them.
 FROM python:3.15-slim
 
-ARG MEERCAL_VERSION=0.0.0
-
-LABEL org.opencontainers.image.title="meercal-server" \
-      org.opencontainers.image.description="The meercal calendar: many calendars, seen at once" \
-      org.opencontainers.image.source="https://github.com/ribalba/meercal" \
-      org.opencontainers.image.licenses="AGPL-3.0-or-later" \
-      org.opencontainers.image.version="${MEERCAL_VERSION}"
-
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
@@ -17,7 +9,18 @@ WORKDIR /app
 
 # Dependencies first, so a source edit does not re-resolve the world.
 COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+# The cache mount keeps downloaded packages between builds and out of the image.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r requirements.txt
+
+# Below the dependency steps, because a new version number invalidates every
+# RUN that follows its ARG.
+ARG MEERCAL_VERSION=0.0.0
+LABEL org.opencontainers.image.title="meercal-server" \
+      org.opencontainers.image.description="The meercal calendar: many calendars, seen at once" \
+      org.opencontainers.image.source="https://github.com/ribalba/meercal" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later" \
+      org.opencontainers.image.version="${MEERCAL_VERSION}"
 
 COPY core /app/core
 COPY app /app/app
