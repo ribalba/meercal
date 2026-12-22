@@ -382,13 +382,14 @@ credentials already are: **the agent**. A container cannot show you a desktop no
 should not hold a Twilio token. The scheduler runs beside the sync loop, or on its own, if
 the machine you sit at is not the machine that syncs.
 
-Four places a reminder can go, and adding a fifth is one file:
+Here is where a reminder can go, and adding another place is one file:
 
 | | |
 | --- | --- |
 | `desktop` | `notify-send` on this machine. `urgency = "critical"` means it stays on screen until dismissed, which is the only setting that makes a reminder a reminder. |
 | `ntfy` | A push to your phone, over [ntfy](https://ntfy.sh) or your own server. |
 | `twilio` | An actual phone call. The TwiML goes inline in the request, so this needs **no public webhook**, and nothing of yours is exposed. Or `mode = "sms"`. |
+| `seven` | A phone call over [seven.io](https://www.seven.io). It needs an API key and no phone number of your own, and a call you do not pick up costs nothing. |
 | `app` | A notification from the meercal window, while it is open. The one that works with no agent running. |
 | `command` / `webhook` | The escape hatches: run a program, or POST some JSON. Home Assistant, a lamp, `signal-cli`. |
 
@@ -450,7 +451,7 @@ make remind-test            # one real notification through every channel
 make remind-next            # what would fire in the next 24 hours, muted ones included
 ```
 
-`--test` verifies the Twilio credentials **without placing a call**: the moment to find out a
+`--test` verifies the Twilio or seven.io credentials **without placing a call**: the moment to find out a
 token is wrong is not the morning you miss the appointment. `--next` resolves the same chain
 the scheduler does and prints muted reminders too, so *"why didn't it ring"* has an answer
 that is one command long:

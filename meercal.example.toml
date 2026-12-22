@@ -245,6 +245,22 @@ sound = "message"
 # ignore_quiet_hours = true     # the point of a call is that it wakes you
 # grace = 300                   # a call about a meeting that ended is worse than none
 
+# A phone call over seven.io. It needs an API key and no number of your own, and
+# a call you do not pick up costs nothing. `--test` checks the key without
+# placing a call.
+# [reminders.channel.seven]
+# kind = "seven"
+# api_key_env = "SEVEN_API_KEY"  # keep the key out of this file
+# to = "+49170…"
+# from = "+49170…"              # optional, a number verified with seven.io
+# say = "{summary}. {when}."
+# voice = "de-de-female"        # optional, empty leaves the choice to seven.io
+# repeat = 2
+# ring_seconds = 30             # 5 to 60. Stay below your voicemail's delay
+# max_per_day = 6
+# ignore_quiet_hours = true
+# grace = 300
+
 # A notification in the meercal window, while it is open. Claimed by the
 # browser from the same queue as everything else, so it composes with the rest
 # rather than being a second way for a reminder to happen. The only channel

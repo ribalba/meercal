@@ -18,6 +18,7 @@ from .base import Channel, ChannelError, Notification
 from .command import CommandSender, WebhookSender
 from .desktop import DesktopSender
 from .ntfy import NtfySender
+from .seven import SevenSender
 from .twilio import TwilioSender
 
 # kind -> the class that delivers it. `app` is deliberately absent: those rows
@@ -26,6 +27,7 @@ REGISTRY: dict[str, type[Channel]] = {
     "desktop": DesktopSender,
     "ntfy": NtfySender,
     "twilio": TwilioSender,
+    "seven": SevenSender,
     "command": CommandSender,
     "webhook": WebhookSender,
 }

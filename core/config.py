@@ -93,6 +93,7 @@ CHANNEL_KINDS = {
     "desktop": "a notification on this machine, via notify-send",
     "ntfy":    "a push to a phone, via an ntfy topic",
     "twilio":  "a phone call (or an SMS), via Twilio",
+    "seven":   "a phone call, via seven.io",
     "command": "runs a program of your choosing",
     "webhook": "an HTTP POST of your choosing",
     "app":     "a notification in the meercal window, while it is open",
@@ -282,6 +283,33 @@ class TwilioChannel(ChannelBase):
         return self.secret(self.auth_token, self.auth_token_env)
 
 
+class SevenChannel(ChannelBase):
+    """A phone call over seven.io's voice API.
+
+    Needs an API key and a number to ring, and nothing else: seven.io calls
+    from a number of its own when ``from`` is empty.
+    """
+
+    kind: Literal["seven"]
+    api_key: str = ""
+    api_key_env: str = ""
+    to: str = ""
+    # Optional, and only a number verified or booked with seven.io.
+    from_: str = Field("", alias="from")
+    say: str = "{summary}. {when}."
+    # A seven.io voice such as "de-de-female". Empty leaves the choice to them.
+    voice: str = ""
+    repeat: int = 2
+    # The bounds are seven.io's. Keep it shorter than the voicemail's patience:
+    # a call the voicemail answers is a call that is billed.
+    ring_seconds: int = Field(30, ge=5, le=60)
+    grace: int = 300                    # as for Twilio: a late call is worse than none
+
+    @property
+    def key(self) -> str:
+        return self.secret(self.api_key, self.api_key_env)
+
+
 class CommandChannel(ChannelBase):
     """Runs a program. The escape hatch that stops every future request from
     being a code change: a smart bulb, ``signal-cli``, an alarm sound."""
@@ -325,6 +353,7 @@ ReminderChannel = Annotated[
         DesktopChannel,
         NtfyChannel,
         TwilioChannel,
+        SevenChannel,
         CommandChannel,
         WebhookChannel,
         AppChannel,
